@@ -11,6 +11,11 @@ const btnRunFunded = document.getElementById('btn-run-funded');
 const btnRefresh = document.getElementById('btn-refresh');
 const tableBody = document.getElementById('deals-table-body');
 const dealCountBadge = document.getElementById('deal-count');
+const protocolAnnouncer = document.getElementById('protocol-announcer');
+const underfundedCard = document.getElementById('card-underfunded');
+const fundedCard = document.getElementById('card-funded');
+const underfundedBadge = document.getElementById('badge-attempt-1');
+const fundedBadge = document.getElementById('badge-attempt-2');
 
 const txHashFunded = document.getElementById('tx-hash-funded');
 const txLinkFunded = document.getElementById('tx-link-funded');
@@ -37,8 +42,17 @@ function highlightPipelineStep(stepIdx) {
   stepCards.forEach((card, idx) => {
     if (idx === stepIdx) {
       card.classList.add('active');
+      card.classList.remove('complete');
+      card.dataset.stage = 'checking';
     } else {
       card.classList.remove('active');
+      if (idx < stepIdx) {
+        card.classList.add('complete');
+        card.dataset.stage = 'confirmed';
+      } else {
+        card.classList.remove('complete');
+        card.dataset.stage = 'waiting';
+      }
     }
   });
 }
@@ -46,9 +60,33 @@ function highlightPipelineStep(stepIdx) {
 // Helper: Reset pipeline steps
 function resetPipeline() {
   stepCards.forEach((card, idx) => {
+    card.classList.remove('complete');
+    card.dataset.stage = idx === 0 ? 'queued' : 'waiting';
     if (idx === 0) card.classList.add('active');
     else card.classList.remove('active');
   });
+}
+
+function setRunState(isFunded, state) {
+  const card = isFunded ? fundedCard : underfundedCard;
+  const badge = isFunded ? fundedBadge : underfundedBadge;
+  const label = isFunded ? 'SETTLE' : 'INSUFFICIENT';
+
+  card.classList.toggle('is-processing', state === 'checking');
+  card.classList.toggle('is-resolved', state === 'resolved');
+
+  if (state === 'checking') {
+    badge.innerHTML = '<span class="chip-dot"></span> CHECKING TEE';
+    badge.classList.remove('chip-insufficient', 'chip-settled');
+    protocolAnnouncer.textContent = 'Confidential solvency check is now running inside the hardware enclave.';
+  } else {
+    badge.innerHTML = `<span class="chip-dot ${isFunded ? 'green' : ''}"></span> ${label}`;
+    badge.classList.toggle('chip-insufficient', !isFunded);
+    badge.classList.toggle('chip-settled', isFunded);
+    protocolAnnouncer.textContent = isFunded
+      ? 'Solvency confirmed. The policy-gated settlement path completed.'
+      : 'Solvency was insufficient. No balance data or funds were released.';
+  }
 }
 
 // Render deals in the live history table
@@ -82,7 +120,7 @@ function renderDealsTable(deals) {
     } else if (isInsufficient) {
       statusBadge = '<span class="verdict-tag tag-insufficient"><span class="status-indicator"></span> INSUFFICIENT</span>';
     } else if (isCheckingStatus) {
-      statusBadge = '<span class="verdict-tag" style="background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.3)"><span class="status-indicator" style="background:#38bdf8"></span> CHECKING TEE</span>';
+      statusBadge = '<span class="verdict-tag" style="background:var(--color-sulfur);color:var(--color-obsidian);border:1px solid rgba(7,6,7,0.16)"><span class="status-indicator" style="background:var(--color-ember)"></span> CHECKING TEE</span>';
     } else {
       statusBadge = `<span class="verdict-tag tag-insufficient">${deal.status.toUpperCase()}</span>`;
     }
@@ -98,12 +136,12 @@ function renderDealsTable(deals) {
     } else if (isInsufficient) {
       proofCol = '<span style="color:#f43f5e;font-size:0.75rem">Attestation: Underfunded (Zero Balance Leaked)</span>';
     } else if (isCheckingStatus) {
-      proofCol = '<span style="color:#38bdf8;font-size:0.75rem">Computing inside Intel SGX...</span>';
+      proofCol = '<span style="color:var(--color-obsidian);font-size:0.75rem">Computing inside Intel SGX...</span>';
     }
 
     return `
       <tr>
-        <td style="color:var(--text-faint);font-size:0.78rem">${dateStr}</td>
+        <td style="color:rgba(7,6,7,0.58);font-size:0.78rem">${dateStr}</td>
         <td><code class="mono-addr">${truncateAddress(deal.dealId)}</code></td>
         <td><code class="mono-addr">${truncateAddress(deal.payerAddress)}</code></td>
         <td><code class="mono-addr">${truncateAddress(deal.payeeAddress)}</code></td>
@@ -164,6 +202,7 @@ async function triggerSimulation(amountUsd, isFunded) {
   const originalHtml = btn.innerHTML;
   btn.innerHTML = `<span class="dot live-pulse"></span> Running Enclave Check...`;
   btn.disabled = true;
+  setRunState(isFunded, 'checking');
 
   // Animate step progression
   highlightPipelineStep(0); // Intent (x402)
@@ -203,17 +242,27 @@ async function triggerSimulation(amountUsd, isFunded) {
     }
 
     const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'The verification service returned an error.');
+    }
     console.log('[Dashboard] Deal result:', data);
+    setRunState(isFunded, 'resolved');
 
     // Refresh history
     await fetchDeals();
   } catch (err) {
     console.error('[Dashboard] Error triggering deal:', err);
+    (isFunded ? fundedCard : underfundedCard).classList.remove('is-processing');
+    protocolAnnouncer.textContent = 'The demo service could not complete this run. Try again once the backend is available.';
   } finally {
     isChecking = false;
     btn.innerHTML = originalHtml;
     btn.disabled = false;
-    setTimeout(resetPipeline, 3000);
+    setTimeout(() => {
+      resetPipeline();
+      underfundedCard.classList.remove('is-resolved');
+      fundedCard.classList.remove('is-resolved');
+    }, 3000);
   }
 }
 

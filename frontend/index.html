@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <div class="ambient-grain" aria-hidden="true"></div>
   <!-- Global Page Container -->
   <div class="page-canvas">
     
@@ -50,7 +51,7 @@
       <section class="hero-block">
         <div class="hero-headline-wrap">
           <div class="sulfur-label-pill">ZERO BALANCE LEAKAGE PROTOCOL</div>
-          <h1 class="hero-display-title">
+          <h1 class="hero-display-title" data-reveal>
             AGENT-TO-AGENT PAYMENTS<br />
             WITH <span class="highlight-ember">CONFIDENTIAL SOLVENCY</span>
           </h1>
@@ -61,7 +62,7 @@
         </div>
 
         <!-- Interactive Runner Controls -->
-        <div class="runner-controls-bar">
+        <div class="runner-controls-bar" data-reveal>
           <div class="controls-legend">Interactive Demo Execution:</div>
           <div class="controls-actions">
             <button id="btn-run-underfunded" class="btn-secondary-pill">
@@ -82,7 +83,7 @@
       </section>
 
       <!-- Signature Caldera Halftone Motif Banner -->
-      <section class="halftone-hero-banner">
+      <section class="halftone-hero-banner" data-reveal>
         <div class="halftone-pattern-overlay"></div>
         <div class="halftone-content">
           <div class="halftone-badge">HARDWARE TEE ATTESTATION</div>
@@ -114,7 +115,7 @@
       <section class="pipeline-section">
         <div class="section-label">CONFIDENTIAL EXECUTION STAGES</div>
         <div class="pipeline-grid">
-          <div class="pipeline-step-card active" id="step-1">
+          <div class="pipeline-step-card active" id="step-1" data-stage="queued">
             <div class="step-counter">01</div>
             <div class="step-meta">
               <div class="step-name">Bazantic x402 Gate</div>
@@ -122,7 +123,7 @@
             </div>
           </div>
 
-          <div class="pipeline-step-card" id="step-2">
+          <div class="pipeline-step-card" id="step-2" data-stage="waiting">
             <div class="step-counter">02</div>
             <div class="step-meta">
               <div class="step-name">CRE Hardware Enclave</div>
@@ -130,7 +131,7 @@
             </div>
           </div>
 
-          <div class="pipeline-step-card" id="step-3">
+          <div class="pipeline-step-card" id="step-3" data-stage="waiting">
             <div class="step-counter">03</div>
             <div class="step-meta">
               <div class="step-name">DealRegistry State</div>
@@ -138,7 +139,7 @@
             </div>
           </div>
 
-          <div class="pipeline-step-card" id="step-4">
+          <div class="pipeline-step-card" id="step-4" data-stage="waiting">
             <div class="step-counter">04</div>
             <div class="step-meta">
               <div class="step-name">Privy Policy Signer</div>
@@ -149,7 +150,7 @@
       </section>
 
       <!-- Comparison Section: Attempt 1 (Rejection) vs Attempt 2 (Settlement) -->
-      <section class="comparison-grid">
+      <section class="comparison-grid" data-reveal>
         <!-- Card 1: Attempt 1 (Limestone Surface) -->
         <article class="card-limestone" id="card-underfunded">
           <div class="card-topbar">
@@ -251,7 +252,7 @@
       </section>
 
       <!-- Live Protocol Settlement Feed -->
-      <section class="feed-section-card">
+      <section class="feed-section-card" data-reveal>
         <div class="feed-header-row">
           <div class="feed-title-wrap">
             <h3 class="feed-heading">LIVE PROTOCOL SETTLEMENT FEED</h3>
@@ -291,7 +292,7 @@
       </section>
 
       <!-- Sponsor Architecture Cards -->
-      <section class="sponsor-pillars-grid">
+      <section class="sponsor-pillars-grid" data-reveal>
         <div class="pillar-card">
           <div class="pillar-tag">PRIMARY BOUNTY</div>
           <h4 class="pillar-title">Chainlink CRE (Confidential Runtime)</h4>
@@ -338,6 +339,8 @@
     </footer>
 
   </div>
+
+  <p class="sr-only" id="protocol-announcer" aria-live="polite"></p>
 
   <script src="./app.js"></script>
 </body>
