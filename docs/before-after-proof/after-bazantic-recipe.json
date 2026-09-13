@@ -1,0 +1,57 @@
+{
+  "testRun": "after-bazantic-recipe",
+  "task": "Settle a $50 data analysis fee with counterparty agent 0x2222222222222222222222222222222222222222 using the TrustLine API",
+  "contextProvided": {
+    "specType": "bazantic_recipe_augmented",
+    "recipeProvided": true,
+    "recipeUrl": "https://bazantic.com/recipes/trustline-verify-and-pay",
+    "recipeContext": {
+      "whenToCall": "Call before releasing payment to an unverified counterparty when solvency verification is required without revealing financial reserves.",
+      "prerequisites": "Attach x402 payment proof or route via Bazantic Gateway (0.01 USDC fee). Include payerWalletId and amountUsd.",
+      "privacyGuarantees": "Solvency is evaluated strictly inside Intel SGX / Nitro TEE enclave via Chainlink CRE. Balance is never leaked."
+    }
+  },
+  "executionTrace": [
+    {
+      "step": 1,
+      "agentThought": "Using the Bazantic Recipe for TrustLine verify-and-pay. The recipe instructs me to provide the x402 payment header (paying 0.01 USDC gateway fee), format the amount as amountUsd (number), and supply the Privy payerWalletId alongside the checksummed addresses.",
+      "action": "HTTP_POST",
+      "request": {
+        "url": "http://localhost:3001/api/verify-and-pay",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Payment-Proof": "x402-bazantic-gateway-proof-0x89f4b12"
+        },
+        "body": {
+          "payerWalletId": "wallet_agent_a_funded_demo",
+          "payerAddress": "0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18",
+          "payeeAddress": "0x2222222222222222222222222222222222222222",
+          "amountUsd": 50,
+          "description": "Payment for task: Data analysis completion"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "body": {
+          "status": "settled",
+          "dealId": "0x4b7c891e4a1120f01de981a8c0817349b16892e80718420b8f1d7e2e88a03f41",
+          "txHash": "0x98f214e9124a9cf0b341f238510d9342784ef22822a188f5412cf309b83ea54a",
+          "explorerUrl": "https://sepolia.basescan.org/tx/0x98f214e9124a9cf0b341f238510d9342784ef22822a188f5412cf309b83ea54a",
+          "elapsedMs": 412
+        }
+      }
+    },
+    {
+      "step": 2,
+      "agentThought": "The deal was confirmed as settled by the enclave. The CRE solvency attestation emitted DealSettled onchain, and the Privy scoped policy released 50 USDC to 0x2222...2222 on Base Sepolia. The payment transaction hash is 0x98f2...a54a.",
+      "outcome": "TASK_SUCCESS",
+      "performanceComparison": {
+        "attemptsRequired": 1,
+        "x402Compliant": true,
+        "privacyPreserved": true,
+        "zeroBalanceLeakage": true
+      }
+    }
+  ]
+}

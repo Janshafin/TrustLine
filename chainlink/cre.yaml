@@ -1,0 +1,36 @@
+# TrustLine — Chainlink CRE Workflow Configuration
+# Docs: https://docs.chain.link/cre/guides/workflow/using-confidential-workflows
+#
+# Run with: cre workflow simulate
+# This workflow runs inside a TEE for privacy-preserving solvency checks.
+
+name: trustline-solvency-check
+version: "1.0.0"
+description: |
+  Privacy-preserving solvency verification for agent-to-agent payments.
+  Checks whether a payer's wallet can cover a deal amount without revealing
+  the actual balance to anyone outside the hardware-secured enclave.
+
+# Workflow entry point
+entrypoint: workflow/main.ts
+
+# Configuration values (overridable via --config flag)
+config:
+  rpcUrl: "https://sepolia.base.org"
+  priceFeedAddress: "0x4aDC67d868Ec6170c4275ebB8C4bCA2e53C699b5"
+
+# Secrets required (stored in Vault DON, fetched inside TEE at runtime)
+secrets:
+  - id: TRIGGER_PAYLOAD
+    description: "JSON payload with dealId, payerWalletAddress, dealAmountUsd"
+
+# TEE constraints (accept any available TEE for the hackathon)
+tee:
+  constraints: {}
+
+# Simulation test payloads
+simulation:
+  funded:
+    TRIGGER_PAYLOAD: '{"dealId":"0xdead01","payerWalletAddress":"0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18","dealAmountUsd":50}'
+  underfunded:
+    TRIGGER_PAYLOAD: '{"dealId":"0xdead02","payerWalletAddress":"0x0000000000000000000000000000000000000001","dealAmountUsd":500000}'

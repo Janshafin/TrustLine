@@ -2,14 +2,23 @@
 /// Orchestrates Bazantic → CRE → Privy pipeline for agent-to-agent payments
 
 import 'dotenv/config';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import verifyAndPayRouter from './routes/verify-and-pay.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendDir = path.resolve(__dirname, '../../frontend');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(express.json());
+
+// Serve static frontend dashboard
+app.use(express.static(frontendDir));
 
 // Request logging
 app.use((req, _res, next) => {
@@ -49,7 +58,7 @@ app.get('/', (_req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(Number(PORT), '0.0.0.0', () => {
   console.log(`
 ╔══════════════════════════════════════════════════════════╗
 ║                                                          ║

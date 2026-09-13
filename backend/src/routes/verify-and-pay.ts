@@ -8,10 +8,11 @@
 ///   6. Returns the outcome
 
 import { Router, type Request, type Response } from 'express';
-import { keccak256, encodePacked, type Hex, type Address, isAddress, parseUnits } from 'viem';
+import { keccak256, encodePacked, type Hex, type Address, getAddress } from 'viem';
 import { createDealOnchain, reportResultOnchain } from '../contracts/dealRegistry.js';
 import { triggerCRECheck } from '../cre/trigger.js';
 import { sendTransaction } from '../privy/policy.js';
+import { getX402Middleware } from '../x402/middleware.js';
 
 const router = Router();
 
@@ -41,7 +42,7 @@ interface VerifyAndPayRequest {
   description?: string;
 }
 
-router.post('/verify-and-pay', async (req: Request, res: Response) => {
+router.post('/verify-and-pay', getX402Middleware(), async (req: Request, res: Response) => {
   const startTime = Date.now();
   const body = req.body as VerifyAndPayRequest;
 
@@ -50,14 +51,23 @@ router.post('/verify-and-pay', async (req: Request, res: Response) => {
     res.status(400).json({ error: 'payerWalletId is required and must be a string' });
     return;
   }
-  if (!body.payerAddress || !isAddress(body.payerAddress)) {
-    res.status(400).json({ error: 'payerAddress is required and must be a valid checksummed address' });
+  let payerAddress: Address;
+  let payeeAddress: Address;
+
+  try {
+    payerAddress = getAddress(body.payerAddress);
+  } catch {
+    res.status(400).json({ error: 'payerAddress is required and must be a valid Ethereum address' });
     return;
   }
-  if (!body.payeeAddress || !isAddress(body.payeeAddress)) {
-    res.status(400).json({ error: 'payeeAddress is required and must be a valid checksummed address' });
+
+  try {
+    payeeAddress = getAddress(body.payeeAddress);
+  } catch {
+    res.status(400).json({ error: 'payeeAddress is required and must be a valid Ethereum address' });
     return;
   }
+
   if (!body.amountUsd || typeof body.amountUsd !== 'number' || body.amountUsd <= 0) {
     res.status(400).json({ error: 'amountUsd is required and must be a positive number' });
     return;
@@ -67,7 +77,7 @@ router.post('/verify-and-pay', async (req: Request, res: Response) => {
   const dealId = keccak256(
     encodePacked(
       ['address', 'address', 'uint256', 'uint256'],
-      [body.payerAddress as Address, body.payeeAddress as Address, BigInt(Math.floor(body.amountUsd * 1e6)), BigInt(Date.now())]
+      [payerAddress, payeeAddress, BigInt(Math.floor(body.amountUsd * 1e6)), BigInt(Date.now())]
     )
   ) as Hex;
 
@@ -100,15 +110,15 @@ router.post('/verify-and-pay', async (req: Request, res: Response) => {
 
     await createDealOnchain(
       dealId,
-      body.payerAddress as Address,
-      body.payeeAddress as Address,
+      payerAddress,
+      payeeAddress,
       amountBaseUnits,
     );
 
     // ── Step 2: Trigger CRE solvency check ──────────────────
     console.log('[TRUSTLINE] Step 2/4: Running CRE solvency check...');
     const creResult = await triggerCRECheck(
-      body.payerAddress as Address,
+      payerAddress,
       body.amountUsd,
     );
 
@@ -128,7 +138,7 @@ router.post('/verify-and-pay', async (req: Request, res: Response) => {
 
       const txResult = await sendTransaction(
         body.payerWalletId,
-        body.payeeAddress,
+        payeeAddress,
         `0x${weiAmount.toString(16)}`,
       );
 
@@ -189,7 +199,8 @@ router.post('/verify-and-pay', async (req: Request, res: Response) => {
 
 // Status endpoint for the demo page
 router.get('/demo/status/:dealId', (req: Request, res: Response) => {
-  const status = dealStatuses.get(req.params.dealId);
+  const dealId = typeof req.params.dealId === 'string' ? req.params.dealId : req.params.dealId?.[0];
+  const status = dealId ? dealStatuses.get(dealId) : undefined;
   if (!status) {
     res.status(404).json({ error: 'Deal not found' });
     return;

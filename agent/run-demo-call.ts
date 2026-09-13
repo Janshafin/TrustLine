@@ -1,15 +1,44 @@
 /// Demo script — runs the TrustLine verify-and-pay flow for recording.
 /// Usage: DEMO_MODE=funded|underfunded tsx agent/run-demo-call.ts
 
-import 'dotenv/config';
+import * as fs from 'fs';
+import * as path from 'path';
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3001';
+// Parse .env if present without external dependencies
+try {
+  const envPath = path.resolve(process.cwd(), '.env');
+  if (fs.existsSync(envPath)) {
+    const content = fs.readFileSync(envPath, 'utf8');
+    for (const line of content.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const idx = trimmed.indexOf('=');
+      if (idx !== -1) {
+        const key = trimmed.slice(0, idx).trim();
+        const val = trimmed.slice(idx + 1).trim().replace(/^['"]|['"]$/g, '');
+        if (!process.env[key]) {
+          process.env[key] = val;
+        }
+      }
+    }
+  }
+} catch {
+  // Ignore
+}
+
+const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:3001';
 const DEMO_MODE = process.env.DEMO_MODE || 'funded';
 
 // These are set via environment or hardcoded for the demo
-const PAYER_WALLET_ID = process.env.AGENT_A_WALLET_ID || 'demo-wallet-funded';
-const PAYER_ADDRESS = process.env.AGENT_A_ADDRESS || '0x0000000000000000000000000000000000000001';
-const PAYEE_ADDRESS = process.env.AGENT_B_ADDRESS || '0x0000000000000000000000000000000000000002';
+const PAYER_WALLET_ID = DEMO_MODE === 'underfunded'
+  ? (process.env.AGENT_A_UNDERFUNDED_WALLET_ID || 'demo-wallet-underfunded')
+  : (process.env.AGENT_A_WALLET_ID || 'demo-wallet-funded');
+
+const PAYER_ADDRESS = DEMO_MODE === 'underfunded'
+  ? (process.env.AGENT_A_UNDERFUNDED_ADDRESS || '0x0000000000000000000000000000000000000001')
+  : (process.env.AGENT_A_ADDRESS || '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18');
+
+const PAYEE_ADDRESS = process.env.AGENT_B_ADDRESS || '0x2222222222222222222222222222222222222222';
 
 async function runDemo() {
   console.log(`
@@ -40,7 +69,10 @@ async function runDemo() {
   try {
     const response = await fetch(`${BACKEND_URL}/api/verify-and-pay`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Payment-Proof': 'x402-bazantic-demo-proof',
+      },
       body: JSON.stringify(requestBody),
     });
 

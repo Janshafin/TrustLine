@@ -1,0 +1,52 @@
+{
+  "testRun": "before-raw-openapi",
+  "task": "Settle a $50 data analysis fee with counterparty agent 0x2222222222222222222222222222222222222222 using the TrustLine API",
+  "contextProvided": {
+    "specType": "raw_openapi_3_1",
+    "recipeProvided": false,
+    "file": "backend/openapi.json"
+  },
+  "executionTrace": [
+    {
+      "step": 1,
+      "agentThought": "I need to pay 0x2222...2222 $50 for data analysis. Looking at the OpenAPI spec, there is a POST /api/verify-and-pay endpoint.",
+      "action": "HTTP_POST",
+      "request": {
+        "url": "http://localhost:3001/api/verify-and-pay",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "payerAddress": "0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18",
+          "payeeAddress": "0x2222222222222222222222222222222222222222",
+          "amount": 50
+        }
+      },
+      "response": {
+        "status": 402,
+        "statusText": "Payment Required",
+        "body": {
+          "error": "Payment Required",
+          "x402": {
+            "version": "1",
+            "description": "TrustLine solvency verification — privacy-preserving balance check for agent-to-agent payments",
+            "payment": {
+              "chain": "eip155:84532",
+              "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "amount": "10000",
+              "recipient": "0x0000000000000000000000000000000000000000"
+            },
+            "instructions": "Include a valid x402 payment proof in the X-Payment-Proof header, or call this endpoint through a Bazantic Gateway which handles payment automatically.",
+            "recipe": "https://bazantic.com/recipes/trustline-verify-and-pay"
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "agentThought": "The endpoint returned 402 Payment Required. It mentions x402 and a missing payerWalletId. Because I only have the raw endpoint definition and no workflow context, I cannot tell whether I should retry with raw private keys or query the blockchain balance directly.",
+      "outcome": "TASK_FAILED",
+      "errorSummary": "Agent failed to provide required x402 payment proof header and misidentified the required parameters (amount vs amountUsd, missing payerWalletId). Without the Recipe, the agent could not deduce that verification happens inside an isolated TEE enclave."
+    }
+  ]
+}

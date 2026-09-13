@@ -1,0 +1,28 @@
+{
+  "name": "trustline",
+  "version": "1.0.0",
+  "description": "TrustLine — Agent-to-agent payment protocol with confidential solvency verification. ETHOnline 2026.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "build": "npm --prefix backend run build",
+    "start": "npm --prefix backend run start",
+    "test:contracts": "cd contracts && forge test",
+    "setup:wallets": "npx tsx scripts/setup-testnet-wallets.ts",
+    "demo": "./scripts/run-demo.sh"
+  },
+  "keywords": [
+    "chainlink-cre",
+    "privy",
+    "bazantic",
+    "x402",
+    "tee",
+    "agent-to-agent",
+    "payments",
+    "base-sepolia",
+    "ethonline-2026"
+  ],
+  "author": "TrustLine Team",
+  "license": "MIT"
+}

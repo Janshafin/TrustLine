@@ -11,14 +11,19 @@ echo "  $(date)"
 echo "=================================================="
 echo ""
 
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+REPO_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
+cd "$REPO_ROOT"
+
 # Check if backend is running
-if ! curl -s http://localhost:3001/health > /dev/null 2>&1; then
+if ! curl -s http://127.0.0.1:3001/health > /dev/null 2>&1; then
   echo "⚠️  Backend not running. Starting it..."
-  cd backend && npm run dev &
+  (cd "$REPO_ROOT/backend" && npm run dev) &
   BACKEND_PID=$!
-  sleep 3
-  cd ..
+  sleep 4
 fi
+
+cd "$REPO_ROOT"
 
 echo ""
 echo "══════════════════════════════════════════════════"

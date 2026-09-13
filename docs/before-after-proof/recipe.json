@@ -1,0 +1,42 @@
+{
+  "name": "trustline-verify-and-pay",
+  "version": "1.0.0",
+  "title": "TrustLine: Confidential Solvency Verification & Payment",
+  "description": "Enables an autonomous agent to privately verify that an onchain counterparty can cover a deal amount before releasing payment on Base Sepolia. Solvency is evaluated inside a Chainlink CRE hardware TEE enclave with zero balance exposure.",
+  "author": "TrustLine Team",
+  "protocol": "x402",
+  "payment": {
+    "token": "USDC",
+    "amount": "0.01",
+    "network": "base-sepolia"
+  },
+  "instructions": {
+    "whenToCall": "Call this tool whenever your agent intends to pay a counterparty agent for services, tasks, or data deliveries, but requires cryptographic proof of solvency without asking the counterparty to publicly reveal their treasury balance.",
+    "howToCall": "Provide the payer's Privy wallet identifier (payerWalletId), onchain addresses for payer and payee, and the deal amount in USD (amountUsd). Include the x402 payment proof header.",
+    "expectedOutcomes": [
+      {
+        "status": "settled",
+        "action": "The enclave attested solvency. DealRegistry emitted DealSettled, and the Privy scoped policy released funds. The response contains a confirmed transaction hash."
+      },
+      {
+        "status": "insufficient",
+        "action": "The enclave determined the payer cannot cover the deal. No funds were transferred and zero financial data was leaked."
+      }
+    ]
+  },
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/verify-and-pay",
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Payment-Proof": "{{x402_proof}}"
+    },
+    "bodyTemplate": {
+      "payerWalletId": "{{payer_wallet_id}}",
+      "payerAddress": "{{payer_address}}",
+      "payeeAddress": "{{payee_address}}",
+      "amountUsd": "{{amount_usd}}",
+      "description": "{{description}}"
+    }
+  }
+}

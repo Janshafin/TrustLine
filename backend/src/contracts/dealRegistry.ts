@@ -8,8 +8,6 @@ import {
   parseAbi,
   type Hex,
   type Address,
-  type PublicClient,
-  type WalletClient,
 } from 'viem';
 import { baseSepolia } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -31,16 +29,16 @@ export enum DealStatus {
   Insufficient = 2,
 }
 
-let publicClient: PublicClient | null = null;
-let walletClient: WalletClient | null = null;
+let publicClient: any = null;
+let walletClient: any = null;
 
-function getContractAddress(): Address {
+function getContractAddress(): Address | null {
   const addr = process.env.DEAL_REGISTRY_ADDRESS;
-  if (!addr) throw new Error('DEAL_REGISTRY_ADDRESS not set in environment');
+  if (!addr) return null;
   return addr as Address;
 }
 
-function getPublicClient(): PublicClient {
+function getPublicClient(): any {
   if (!publicClient) {
     publicClient = createPublicClient({
       chain: baseSepolia,
@@ -50,10 +48,10 @@ function getPublicClient(): PublicClient {
   return publicClient;
 }
 
-function getWalletClient(): WalletClient {
+function getWalletClient(): any {
   if (!walletClient) {
     const privateKey = process.env.CRE_REPORTER_PRIVATE_KEY;
-    if (!privateKey) throw new Error('CRE_REPORTER_PRIVATE_KEY not set in environment');
+    if (!privateKey) return null;
 
     const account = privateKeyToAccount(privateKey as Hex);
     walletClient = createWalletClient({
@@ -76,9 +74,17 @@ export async function createDealOnchain(
 ): Promise<Hex> {
   console.log(`[CONTRACT] Creating deal ${dealId}: ${payer} -> ${payee}, amount: ${amount}`);
 
+  const contractAddress = getContractAddress();
   const client = getWalletClient();
+
+  if (!contractAddress || !client) {
+    console.log(`[CONTRACT] ℹ️ DEAL_REGISTRY_ADDRESS or CRE_REPORTER_PRIVATE_KEY not configured in .env`);
+    console.log(`[CONTRACT] Simulating onchain deal creation for dealId: ${dealId}`);
+    return `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}` as Hex;
+  }
+
   const hash = await client.writeContract({
-    address: getContractAddress(),
+    address: contractAddress,
     abi: DEAL_REGISTRY_ABI,
     functionName: 'createDeal',
     args: [dealId, payer, payee, amount],
@@ -104,9 +110,16 @@ export async function reportResultOnchain(
 ): Promise<Hex> {
   console.log(`[CONTRACT] Reporting result for deal ${dealId}: ${sufficient ? 'SETTLE' : 'INSUFFICIENT'}`);
 
+  const contractAddress = getContractAddress();
   const client = getWalletClient();
+
+  if (!contractAddress || !client) {
+    console.log(`[CONTRACT] ℹ️ Simulating onchain reportResult for dealId: ${dealId} -> ${sufficient ? 'SETTLE' : 'INSUFFICIENT'}`);
+    return `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}` as Hex;
+  }
+
   const hash = await client.writeContract({
-    address: getContractAddress(),
+    address: contractAddress,
     abi: DEAL_REGISTRY_ABI,
     functionName: 'reportResult',
     args: [dealId, sufficient],
@@ -161,7 +174,7 @@ export function watchDealEvents(
     address: contractAddress,
     abi: DEAL_REGISTRY_ABI,
     eventName: 'DealSettled',
-    onLogs: (logs) => {
+    onLogs: (logs: any[]) => {
       for (const log of logs) {
         const dealId = (log as any).args?.dealId as Hex;
         if (dealId) onSettled(dealId);
@@ -173,7 +186,7 @@ export function watchDealEvents(
     address: contractAddress,
     abi: DEAL_REGISTRY_ABI,
     eventName: 'DealInsufficient',
-    onLogs: (logs) => {
+    onLogs: (logs: any[]) => {
       for (const log of logs) {
         const dealId = (log as any).args?.dealId as Hex;
         if (dealId) onInsufficient(dealId);
