@@ -8,6 +8,8 @@ let isChecking = false;
 // DOM Elements
 const btnRunUnderfunded = document.getElementById('btn-run-underfunded');
 const btnRunFunded = document.getElementById('btn-run-funded');
+const btnRunCustom = document.getElementById('btn-run-custom');
+const inputCustomAmount = document.getElementById('input-custom-amount');
 const btnRefresh = document.getElementById('btn-refresh');
 const tableBody = document.getElementById('deals-table-body');
 const dealCountBadge = document.getElementById('deal-count');
@@ -74,13 +76,15 @@ function setRunState(isFunded, state) {
 
   card.classList.toggle('is-processing', state === 'checking');
   card.classList.toggle('is-resolved', state === 'resolved');
+  card.classList.toggle('status-settled', state === 'resolved' && isFunded);
+  card.classList.toggle('status-insufficient', state === 'resolved' && !isFunded);
 
   if (state === 'checking') {
-    badge.innerHTML = '<span class="chip-dot"></span> CHECKING TEE';
+    badge.innerHTML = '<span class="chip-dot" style="background:var(--color-system-warning)"></span> CHECKING TEE';
     badge.classList.remove('chip-insufficient', 'chip-settled');
     protocolAnnouncer.textContent = 'Confidential solvency check is now running inside the hardware enclave.';
   } else {
-    badge.innerHTML = `<span class="chip-dot ${isFunded ? 'green' : ''}"></span> ${label}`;
+    badge.innerHTML = `<span class="chip-dot ${isFunded ? 'green' : 'red'}"></span> ${label}`;
     badge.classList.toggle('chip-insufficient', !isFunded);
     badge.classList.toggle('chip-settled', isFunded);
     protocolAnnouncer.textContent = isFunded
@@ -116,13 +120,13 @@ function renderDealsTable(deals) {
 
     let statusBadge = '';
     if (isSettled) {
-      statusBadge = '<span class="verdict-tag tag-settled"><span class="status-indicator success"></span> SETTLED</span>';
+      statusBadge = '<span class="status-chip chip-settled"><span class="chip-dot green"></span> SETTLED</span>';
     } else if (isInsufficient) {
-      statusBadge = '<span class="verdict-tag tag-insufficient"><span class="status-indicator"></span> INSUFFICIENT</span>';
+      statusBadge = '<span class="status-chip chip-insufficient"><span class="chip-dot red"></span> INSUFFICIENT</span>';
     } else if (isCheckingStatus) {
-      statusBadge = '<span class="verdict-tag" style="background:var(--color-sulfur);color:var(--color-obsidian);border:1px solid rgba(7,6,7,0.16)"><span class="status-indicator" style="background:var(--color-ember)"></span> CHECKING TEE</span>';
+      statusBadge = '<span class="status-chip"><span class="chip-dot" style="background:var(--color-system-warning)"></span> CHECKING TEE</span>';
     } else {
-      statusBadge = `<span class="verdict-tag tag-insufficient">${deal.status.toUpperCase()}</span>`;
+      statusBadge = `<span class="status-chip chip-insufficient">${deal.status.toUpperCase()}</span>`;
     }
 
     let proofCol = '—';
@@ -200,7 +204,7 @@ async function triggerSimulation(amountUsd, isFunded) {
 
   const btn = isFunded ? btnRunFunded : btnRunUnderfunded;
   const originalHtml = btn.innerHTML;
-  btn.innerHTML = `<span class="dot live-pulse"></span> Running Enclave Check...`;
+  btn.innerHTML = `<span class="status-pulse-dot" style="display:inline-block; margin-right:8px;"></span> Running Enclave Check...`;
   btn.disabled = true;
   setRunState(isFunded, 'checking');
 
@@ -212,11 +216,11 @@ async function triggerSimulation(amountUsd, isFunded) {
   await new Promise(r => setTimeout(r, 400));
 
   const payerAddress = isFunded
-    ? '0x742d35Cc6634C0532925a3b844Bc9e7595f2bD18'
+    ? '0x02DA6542c128b84D02002B031fc932225C507aFc'
     : '0x0000000000000000000000000000000000000001';
 
   const payeeAddress = '0x2222222222222222222222222222222222222222';
-  const payerWalletId = isFunded ? 'wallet_agent_a_funded_demo' : 'wallet_agent_a_underfunded_demo';
+  const payerWalletId = isFunded ? 'xkvhh8xa9dbo4olw4j0zvubh' : 'wallet_agent_a_underfunded_demo';
 
   try {
     const res = await fetch(`${API_BASE}/api/verify-and-pay`, {
@@ -230,6 +234,7 @@ async function triggerSimulation(amountUsd, isFunded) {
         payerAddress,
         payeeAddress,
         amountUsd,
+        referenceId: `demo-browser-${Date.now()}-${Math.random().toString(36).substring(7)}`,
         description: `Browser Demo Trigger: ${isFunded ? 'Funded' : 'Underfunded'} path ($${amountUsd})`,
       }),
     });
@@ -262,6 +267,8 @@ async function triggerSimulation(amountUsd, isFunded) {
       resetPipeline();
       underfundedCard.classList.remove('is-resolved');
       fundedCard.classList.remove('is-resolved');
+      underfundedCard.classList.remove('status-insufficient');
+      fundedCard.classList.remove('status-settled');
     }, 3000);
   }
 }
@@ -269,6 +276,18 @@ async function triggerSimulation(amountUsd, isFunded) {
 // Event Listeners
 btnRunUnderfunded.addEventListener('click', () => triggerSimulation(500000, false));
 btnRunFunded.addEventListener('click', () => triggerSimulation(50, true));
+
+btnRunCustom.addEventListener('click', () => {
+  const amount = parseFloat(inputCustomAmount.value);
+  if (!amount || amount <= 0) {
+    alert("Please enter a valid USD amount.");
+    return;
+  }
+  // We use the 'funded' agent identity for custom amounts, which has a simulated $2500 balance.
+  // The backend enclave check will naturally pass or fail based on this amount.
+  triggerSimulation(amount, true);
+});
+
 btnRefresh.addEventListener('click', () => fetchDeals());
 
 // Initial load & Polling loop (every 1.5 seconds)

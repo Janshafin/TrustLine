@@ -23,6 +23,7 @@ import {
   Runner,
   text,
   type TeeRuntime,
+  WebhookCapability,
 } from "@chainlink/cre-sdk"
 import { z } from "zod"
 
@@ -184,7 +185,7 @@ const onSolvencyCheck = (runtime: TeeRuntime<Config>) => {
 // For the hackathon, we use an HTTP trigger (the backend POSTs to it).
 // In production, this could be a webhook or an onchain event trigger.
 
-import { WebhookCapability } from "@chainlink/cre-sdk"
+// In production, this could be a webhook or an onchain event trigger.
 
 const initWorkflow = (config: Config) => {
   const webhook = new WebhookCapability()
@@ -202,4 +203,7 @@ export async function main() {
   await runner.run(initWorkflow)
 }
 
-await main()
+main().catch((err) => {
+  console.error("Workflow failed:", err)
+  process.exit(1)
+})

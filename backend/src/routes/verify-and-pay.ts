@@ -38,6 +38,8 @@ interface VerifyAndPayRequest {
   payeeAddress: string;
   /** Deal amount in USD (will be converted to USDC base units) */
   amountUsd: number;
+  /** Client-provided unique ID to prevent double payments (Idempotency) */
+  referenceId: string;
   /** Optional human-readable description */
   description?: string;
 }
@@ -73,15 +75,31 @@ router.post('/verify-and-pay', getX402Middleware(), async (req: Request, res: Re
     return;
   }
 
-  // Generate a deterministic deal ID from the parameters
+  if (!body.referenceId || typeof body.referenceId !== 'string') {
+    res.status(400).json({ error: 'referenceId is required and must be a string for idempotency' });
+    return;
+  }
+
+  // Generate a deterministic deal ID from the parameters + referenceId (Idempotency)
+  const amountBaseUnits = BigInt(Math.floor(body.amountUsd * 1e6)); // USDC has 6 decimals
   const dealId = keccak256(
     encodePacked(
-      ['address', 'address', 'uint256', 'uint256'],
-      [payerAddress, payeeAddress, BigInt(Math.floor(body.amountUsd * 1e6)), BigInt(Date.now())]
+      ['address', 'address', 'uint256', 'string'],
+      [payerAddress, payeeAddress, amountBaseUnits, body.referenceId]
     )
   ) as Hex;
 
-  const amountBaseUnits = BigInt(Math.floor(body.amountUsd * 1e6)); // USDC has 6 decimals
+  // ── Idempotency Check ────────────────────────────────────
+  if (dealStatuses.has(dealId)) {
+    const existing = dealStatuses.get(dealId)!;
+    if (existing.status === 'settled') {
+       res.status(409).json({ error: 'Idempotency violation: This deal has already been paid.', dealId, txHash: existing.txHash });
+       return;
+    } else if (existing.status === 'pending' || existing.status === 'checking') {
+       res.status(429).json({ error: 'Deal is currently being processed.', dealId });
+       return;
+    }
+  }
 
   console.log(`\n${'═'.repeat(60)}`);
   console.log(`[TRUSTLINE] New verify-and-pay request`);
@@ -130,17 +148,32 @@ router.post('/verify-and-pay', getX402Middleware(), async (req: Request, res: Re
       // ── Step 4: Release payment via Privy ───────────────────
       console.log('[TRUSTLINE] Step 4/4: SETTLE — releasing payment via Privy...');
 
-      // Convert USD amount to ETH wei for the testnet demo
-      // In production, this would be a USDC transfer
-      const ethPriceUsd = 2500; // Match the CRE stub's price
-      const ethAmount = body.amountUsd / ethPriceUsd;
-      const weiAmount = BigInt(Math.floor(ethAmount * 1e18));
+      // Convert USD amount to exact ETH wei for the testnet demo using BigInt math
+      // (amountUsd * 10^18) / 2500
+      const amountUsdCents = BigInt(Math.floor(body.amountUsd * 100));
+      const ethPriceUsdCents = 250000n; // $2500.00
+      const weiAmount = (amountUsdCents * 1000000000000000000n) / ethPriceUsdCents;
 
-      const txResult = await sendTransaction(
-        body.payerWalletId,
-        payeeAddress,
-        `0x${weiAmount.toString(16)}`,
-      );
+      let txResult;
+      try {
+        txResult = await sendTransaction(
+          body.payerWalletId,
+          payeeAddress,
+          `0x${weiAmount.toString(16)}`,
+        );
+      } catch (err) {
+        console.error('[TRUSTLINE] ❌ PAYMENT EXECUTION FAILED:', err);
+        const dealStatus = dealStatuses.get(dealId)!;
+        dealStatus.status = 'error';
+        dealStatus.error = 'Payment execution failed: ' + String(err);
+        dealStatus.updatedAt = Date.now();
+        res.status(502).json({
+          status: 'error',
+          dealId,
+          error: 'Wallet authorization or broadcast failed. Funds were not sent.',
+        });
+        return;
+      }
 
       const dealStatus = dealStatuses.get(dealId)!;
       dealStatus.status = 'settled';
@@ -151,14 +184,14 @@ router.post('/verify-and-pay', getX402Middleware(), async (req: Request, res: Re
       console.log(`\n${'─'.repeat(60)}`);
       console.log(`[TRUSTLINE] ✅ DEAL SETTLED in ${elapsed}ms`);
       console.log(`  Tx hash: ${txResult.hash}`);
-      console.log(`  Explorer: https://sepolia.basescan.org/tx/${txResult.hash}`);
+      console.log(`  Explorer: https://sepolia.etherscan.io/tx/${txResult.hash}`);
       console.log(`${'─'.repeat(60)}\n`);
 
       res.json({
         status: 'settled',
         dealId,
         txHash: txResult.hash,
-        explorerUrl: `https://sepolia.basescan.org/tx/${txResult.hash}`,
+        explorerUrl: `https://sepolia.etherscan.io/tx/${txResult.hash}`,
         elapsedMs: elapsed,
       });
     } else {

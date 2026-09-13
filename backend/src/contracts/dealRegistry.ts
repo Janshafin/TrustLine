@@ -9,7 +9,7 @@ import {
   type Hex,
   type Address,
 } from 'viem';
-import { baseSepolia } from 'viem/chains';
+import { baseSepolia, sepolia } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 
 // DealRegistry ABI — only the functions/events we need
@@ -41,8 +41,8 @@ function getContractAddress(): Address | null {
 function getPublicClient(): any {
   if (!publicClient) {
     publicClient = createPublicClient({
-      chain: baseSepolia,
-      transport: http(process.env.RPC_URL || 'https://sepolia.base.org'),
+      chain: sepolia,
+      transport: http(process.env.RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
     });
   }
   return publicClient;
@@ -56,8 +56,8 @@ function getWalletClient(): any {
     const account = privateKeyToAccount(privateKey as Hex);
     walletClient = createWalletClient({
       account,
-      chain: baseSepolia,
-      transport: http(process.env.RPC_URL || 'https://sepolia.base.org'),
+      chain: sepolia,
+      transport: http(process.env.RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
     });
   }
   return walletClient;

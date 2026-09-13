@@ -131,19 +131,19 @@ export async function sendTransaction(
   walletId: string,
   to: string,
   valueWei: string,
-  chainId: number = 84532, // Base Sepolia
+  chainId: number = 11155111, // Ethereum Sepolia
 ): Promise<{ hash: string }> {
   console.log(`[PRIVY] Sending tx from wallet ${walletId}: ${valueWei} wei -> ${to} on chain ${chainId}`);
 
   const appId = process.env.PRIVY_APP_ID;
   const appSecret = process.env.PRIVY_APP_SECRET;
 
-  if (!appId || !appSecret || appId.startsWith('your-') || walletId.includes('demo')) {
-    console.log(`[PRIVY] ℹ️ Live Privy credentials or server wallet not present.`);
-    console.log(`[PRIVY] Simulating authorized policy check & transaction broadcast on Base Sepolia...`);
-    const simulatedHash = `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
-    console.log(`[PRIVY] Simulated broadcast tx: ${simulatedHash}`);
-    return { hash: simulatedHash };
+  if (!appId || !appSecret || appId.startsWith('your-')) {
+    throw new Error('Live Privy credentials (PRIVY_APP_ID, PRIVY_APP_SECRET) are missing. Cannot broadcast testnet transaction.');
+  }
+
+  if (walletId.includes('demo')) {
+    throw new Error('Mock demo wallets cannot broadcast real transactions. Please generate and fund a real testnet server wallet.');
   }
 
   const caip2 = `eip155:${chainId}`;
@@ -173,8 +173,15 @@ export async function sendTransaction(
     throw new Error(`Privy sendTransaction failed (${response.status}): ${body}`);
   }
 
-  const data = await response.json() as { hash: string };
-  console.log(`[PRIVY] Transaction sent: ${data.hash}`);
+  const data = await response.json() as Record<string, unknown>;
+  console.log(`[PRIVY] Raw response:`, JSON.stringify(data, null, 2));
 
-  return { hash: data.hash };
+  const hash = (data.hash || data.transaction_hash || data.tx_hash || (data as any).data?.hash) as string | undefined;
+  console.log(`[PRIVY] Transaction sent: ${hash}`);
+
+  if (!hash) {
+    throw new Error(`Privy returned success but no transaction hash. Full response: ${JSON.stringify(data)}`);
+  }
+
+  return { hash };
 }

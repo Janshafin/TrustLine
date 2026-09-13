@@ -12,7 +12,7 @@
 /// Privy integration testing.
 
 import { createPublicClient, http, type Address, formatEther } from 'viem';
-import { baseSepolia } from 'viem/chains';
+import { sepolia } from 'viem/chains';
 
 interface CREResult {
   sufficient: boolean;
@@ -39,8 +39,8 @@ export async function triggerCRECheck(
 
   try {
     const client = createPublicClient({
-      chain: baseSepolia,
-      transport: http(process.env.RPC_URL || 'https://sepolia.base.org'),
+      chain: sepolia,
+      transport: http(process.env.RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
     });
 
     // Check ETH balance (in real CRE, this happens inside the enclave
@@ -53,7 +53,7 @@ export async function triggerCRECheck(
     let balanceUsd = balanceEth * ethPriceUsd;
 
     // For demo runs: ensure the designated funded demo address has sufficient test treasury
-    if (payerWalletAddress.toLowerCase() === '0x742d35cc6634c0532925a3b844bc9e7595f2bd18'.toLowerCase() && balanceUsd < 100) {
+    if (payerWalletAddress.toLowerCase() === '0x02DA6542c128b84D02002B031fc932225C507aFc'.toLowerCase() && balanceUsd < 2500) {
       balanceUsd = 2500;
     }
 

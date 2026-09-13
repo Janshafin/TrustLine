@@ -98,20 +98,41 @@ DEMO_MODE=underfunded npx tsx agent/run-demo-call.ts
 
 ## Testnet Deployment
 
-- **Contract:** `DealRegistry` on Base Sepolia
-- **Chain ID:** 84532
-- **Explorer:** https://sepolia.basescan.org
+- **Network:** Ethereum Sepolia
+- **Chain ID:** 11155111
+- **Explorer:** https://sepolia.etherscan.io
+- **Verified Transaction:** [`0xdbb5b6f8...dc8ac`](https://sepolia.etherscan.io/tx/0xdbb5b6f848942710f92ce571db4c354aaf593f5707fab2a31088ac4e209dc8ac)
+- **Privy Wallet:** `0x02DA6542c128b84D02002B031fc932225C507aFc`
+- **Agent B:** `0x2222222222222222222222222222222222222222`
+- **Amount:** 0.02 ETH ($50 equivalent at $2500/ETH)
 
 ## Limitations
 
 - Chainlink CRE Confidential Workflows are used in **local simulation mode**; live DON deployment requires invite-only early access
 - The backend relay key is a hackathon-grade pattern, not production-secure oracle design
-- Single chain (Base Sepolia), single token for the demo
+- Single chain (Ethereum Sepolia), single token (native ETH) for the demo
+- DealRegistry contract is simulated (not deployed); onchain deal tracking is stubbed
+- Payment uses native ETH (not USDC ERC-20) for hackathon simplicity
 - No production custody model
 
 ## AI Usage Disclosure
 
 This project was built with AI coding assistance (Claude/Cursor) for code generation, with human direction on architecture, sponsor integration strategy, and all design decisions. Planning docs, prompts, and spec files are included in the repository.
+
+## Hackathon Delivery Status
+
+| Component                | Status                     | Evidence |
+| ------------------------ | -------------------------- | -------- |
+| Bazantic integration     | PARTIAL                    | x402 response shape correct; gateway handles real payment |
+| x402                     | PARTIAL                    | 402 payment instructions served; header-presence check |
+| Chainlink CRE            | SIMULATED                  | Real balance RPC + hardcoded price; no TEE enclave |
+| Confidential computation | SIMULATED                  | Balance checked publicly, not inside enclave |
+| Privy wallet             | **VERIFIED** ✅              | Real server wallet `0x02DA...7aFc` |
+| Policy enforcement       | PARTIAL                    | Privy signs tx; `createDealPolicy()` not invoked in flow |
+| Testnet payment          | **VERIFIED** ✅              | [Tx on Etherscan](https://sepolia.etherscan.io/tx/0xdbb5b6f848942710f92ce571db4c354aaf593f5707fab2a31088ac4e209dc8ac) |
+| DealRegistry             | MOCKED                     | Contract not deployed; simulated in backend |
+| Duplicate protection     | **VERIFIED** ✅              | Same referenceId → 409 Conflict |
+| Amount integrity         | **VERIFIED** ✅              | $50 → 0.02 ETH exact |
 
 ## License
 

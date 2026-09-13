@@ -59,6 +59,7 @@ async function runDemo() {
     payerAddress: PAYER_ADDRESS,
     payeeAddress: PAYEE_ADDRESS,
     amountUsd: dealAmount,
+    referenceId: `demo-cli-${Date.now()}-${Math.random().toString(36).substring(7)}`,
     description: `Payment for task: Data analysis completion — ${new Date().toISOString()}`,
   };
 
