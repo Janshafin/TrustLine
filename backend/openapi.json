@@ -1,0 +1,148 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TrustLine API",
+    "description": "Agent-to-agent payment protocol with confidential solvency verification. Verifies a counterparty can cover a deal without revealing their balance, then autonomously releases payment.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "TrustLine — ETHOnline 2026"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Local development"
+    }
+  ],
+  "paths": {
+    "/api/verify-and-pay": {
+      "post": {
+        "operationId": "verifyAndPay",
+        "summary": "Verify solvency and release payment",
+        "description": "Checks whether a payer's wallet can cover a deal amount using a Chainlink CRE Confidential Workflow (privacy-preserving solvency check inside a TEE). If solvent, automatically releases payment from the payer's Privy policy-gated wallet to the payee. Neither balance nor deal terms are revealed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["payerWalletId", "payerAddress", "payeeAddress", "amountUsd"],
+                "properties": {
+                  "payerWalletId": {
+                    "type": "string",
+                    "description": "The Privy wallet ID of the payer (Agent A)"
+                  },
+                  "payerAddress": {
+                    "type": "string",
+                    "description": "The onchain address of the payer's wallet (checksummed)"
+                  },
+                  "payeeAddress": {
+                    "type": "string",
+                    "description": "The onchain address of the payment recipient (Agent B)"
+                  },
+                  "amountUsd": {
+                    "type": "number",
+                    "description": "The deal amount in USD",
+                    "minimum": 0.01
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Optional human-readable description of the deal"
+                  }
+                }
+              },
+              "example": {
+                "payerWalletId": "wallet_abc123",
+                "payerAddress": "0x1234567890abcdef1234567890abcdef12345678",
+                "payeeAddress": "0xabcdef1234567890abcdef1234567890abcdef12",
+                "amountUsd": 150,
+                "description": "Payment for completed data analysis task"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solvency check completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": { "type": "string", "enum": ["settled"] },
+                        "dealId": { "type": "string" },
+                        "txHash": { "type": "string" },
+                        "explorerUrl": { "type": "string" },
+                        "elapsedMs": { "type": "number" }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": { "type": "string", "enum": ["insufficient"] },
+                        "dealId": { "type": "string" },
+                        "message": { "type": "string" },
+                        "elapsedMs": { "type": "number" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          },
+          "500": {
+            "description": "Internal error during solvency check or payment"
+          }
+        }
+      }
+    },
+    "/api/demo/status/{dealId}": {
+      "get": {
+        "operationId": "getDealStatus",
+        "summary": "Check deal status",
+        "parameters": [
+          {
+            "name": "dealId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deal status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "dealId": { "type": "string" },
+                    "amount": { "type": "number" },
+                    "txHash": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        }
+      }
+    }
+  }
+}

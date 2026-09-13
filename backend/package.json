@@ -1,0 +1,24 @@
+{
+  "name": "trustline-backend",
+  "version": "1.0.0",
+  "description": "TrustLine — Agent-to-agent payment orchestration backend for ETHOnline 2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "tsx src/test/integration.ts"
+  },
+  "dependencies": {
+    "@privy-io/node": "^0.34.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.0",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
