@@ -3,318 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TrustLine — Live Agent Settlement Status</title>
-  <meta name="description" content="Real-time spectator dashboard for TrustLine: Agent-to-Agent payments with Chainlink CRE Confidential Enclave verification, Privy scoped policies, and Bazantic x402 gateway." />
+  <title>TrustLine — Confidential Agent Settlement Protocol</title>
+  <meta name="description" content="TrustLine: Agent-to-agent payment protocol with Chainlink CRE confidential solvency verification, Privy server wallets with spend-cap policies, and Bazantic x402 gateway." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="glow-bg glow-cyan"></div>
-  <div class="glow-bg glow-purple"></div>
-
-  <header class="app-header">
-    <div class="header-left">
-      <div class="logo-badge">
-        <div class="logo-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
+  <!-- Global Page Container -->
+  <div class="page-canvas">
+    
+    <!-- Top Nav Container: Caldera Limestone Pill -->
+    <header class="nav-wrapper">
+      <nav class="nav-pill" aria-label="Main Navigation">
+        <div class="nav-left">
+          <a href="#" class="brand-lockup" title="TrustLine Protocol">
+            <img src="./assets/logo.png" alt="TrustLine Logo" class="brand-logo" />
+          </a>
+          <span class="dotted-sep"></span>
+          <div class="tag-sulfur">ETHONLINE 2026</div>
         </div>
-        <div class="logo-text">
-          <span class="logo-title">Trust<span class="gradient-text">Line</span></span>
-          <span class="logo-tag">CONFIDENTIAL SETTLEMENT</span>
-        </div>
-      </div>
-    </div>
 
-    <div class="header-center">
-      <div class="pipeline-pill">
-        <span class="dot live-pulse"></span>
-        <span class="pipeline-label">LIVE ORCHESTRATION PIPELINE</span>
-      </div>
-    </div>
-
-    <div class="header-right">
-      <div class="infra-tags">
-        <span class="infra-badge tag-cre" title="Chainlink Confidential Runtime Environment">
-          <span class="badge-dot"></span> Chainlink CRE (TEE)
-        </span>
-        <span class="infra-badge tag-privy" title="Privy Scoped Signer & Policy Engine">
-          <span class="badge-dot"></span> Privy Enclave
-        </span>
-        <span class="infra-badge tag-bazantic" title="Bazantic MCP Gateway & x402 Protocol">
-          <span class="badge-dot"></span> Bazantic x402
-        </span>
-        <span class="infra-badge tag-base" title="Base Sepolia Network">
-          <span class="badge-dot"></span> Base Sepolia
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Hero / Architecture Overview -->
-    <section class="hero-section">
-      <div class="hero-content">
-        <div class="category-chip">ETHOnline 2026 Hackathon Protocol</div>
-        <h1 class="hero-title">Agent-to-Agent Payments With <span class="gradient-text">Zero Balance Leakage</span></h1>
-        <p class="hero-subtitle">
-          Autonomous AI agents settle micro-deals without revealing private financial reserves. 
-          Solvency is computed inside hardware-isolated enclaves before funds are conditionally released on Base Sepolia.
-        </p>
-      </div>
-
-      <div class="demo-controls-panel">
-        <div class="controls-label">Interactive Demo Runner:</div>
-        <div class="btn-group">
-          <button id="btn-run-underfunded" class="btn btn-secondary">
-            <span class="btn-icon">⚠️</span>
-            <span>Simulate Attempt 1: Underfunded ($500,000)</span>
-          </button>
-          <button id="btn-run-funded" class="btn btn-primary">
-            <span class="btn-icon">⚡</span>
-            <span>Simulate Attempt 2: Funded ($50)</span>
-          </button>
-          <button id="btn-refresh" class="btn btn-ghost" title="Refresh Feed">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Visual Interactive Pipeline -->
-    <section class="pipeline-track">
-      <div class="step-card active" id="step-1">
-        <div class="step-num">01</div>
-        <div class="step-info">
-          <div class="step-title">Agent A Intent (x402)</div>
-          <div class="step-desc">Bazantic MCP Tool paid via x402 USDC micro-fee</div>
-        </div>
-        <div class="step-arrow">→</div>
-      </div>
-
-      <div class="step-card" id="step-2">
-        <div class="step-num">02</div>
-        <div class="step-info">
-          <div class="step-title">CRE TEE Enclave</div>
-          <div class="step-desc">Private balance + price verified inside Intel SGX</div>
-        </div>
-        <div class="step-arrow">→</div>
-      </div>
-
-      <div class="step-card" id="step-3">
-        <div class="step-num">03</div>
-        <div class="step-info">
-          <div class="step-title">DealRegistry State</div>
-          <div class="step-desc">Single boolean reported onchain: SETTLE or INSUFFICIENT</div>
-        </div>
-        <div class="step-arrow">→</div>
-      </div>
-
-      <div class="step-card" id="step-4">
-        <div class="step-num">04</div>
-        <div class="step-info">
-          <div class="step-title">Privy Policy Execution</div>
-          <div class="step-desc">Scoped signer releases funds only if SETTLE signal verified</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Comparison Section: Attempt 1 vs Attempt 2 -->
-    <section class="demo-cards-grid">
-      <!-- Card 1: Underfunded Attempt -->
-      <article class="deal-card underfunded-card" id="card-underfunded">
-        <div class="card-header">
-          <div class="card-badge attempt-badge">ATTEMPT 1 · REJECTION PATH</div>
-          <div class="verdict-tag tag-insufficient" id="badge-attempt-1">
-            <span class="status-indicator"></span> INSUFFICIENT
+        <div class="nav-center">
+          <div class="live-status-pill">
+            <span class="status-pulse-dot"></span>
+            <span class="status-text">CONFIDENTIAL TEE PIPELINE ACTIVE</span>
           </div>
         </div>
 
-        <div class="deal-meta">
-          <div class="meta-row">
-            <span class="meta-label">Deal Task:</span>
-            <span class="meta-val">Bulk Vector Database GPU Indexing</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Requested Amount:</span>
-            <span class="meta-val amount-val">$500,000.00 USDC</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Payer (Agent A):</span>
-            <span class="meta-val mono-addr" id="addr-payer-1">0x0000...0001</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Payee (Agent B):</span>
-            <span class="meta-val mono-addr" id="addr-payee-1">0x2222...2222</span>
+        <div class="nav-right">
+          <div class="ecosystem-strip">
+            <span class="eco-pill">Chainlink CRE</span>
+            <span class="eco-pill">Privy</span>
+            <span class="eco-pill">Bazantic x402</span>
+            <span class="eco-pill">Base Sepolia</span>
           </div>
         </div>
+      </nav>
+    </header>
 
-        <div class="enclave-box">
-          <div class="enclave-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2">
-              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>
-            </svg>
-            Hardware Enclave Solvency Check:
-          </div>
-          <p class="enclave-log">
-            Intel SGX queried balance &lt; deal threshold.<br/>
-            <strong>Zero financial balance was exposed.</strong> Deal aborted safely without draining gas or leaking private treasury data.
+    <!-- Main Content Stream -->
+    <main class="content-container">
+
+      <!-- Hero Section: Ultra-bold Architectural Display -->
+      <section class="hero-block">
+        <div class="hero-headline-wrap">
+          <div class="sulfur-label-pill">ZERO BALANCE LEAKAGE PROTOCOL</div>
+          <h1 class="hero-display-title">
+            AGENT-TO-AGENT PAYMENTS<br />
+            WITH <span class="highlight-ember">CONFIDENTIAL SOLVENCY</span>
+          </h1>
+          <p class="hero-editorial-body">
+            Autonomous AI agents settle micro-deals without disclosing private treasury reserves. 
+            Counterparty solvency is computed inside hardware-isolated Chainlink CRE enclaves (Intel SGX) before funds are conditionally released via Privy server-managed policies on Base Sepolia.
           </p>
         </div>
 
-        <div class="card-footer">
-          <div class="status-summary red-tint">
-            <span class="pulse-dot red"></span>
-            <span>No onchain transfer executed · Privy policy held funds</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 2: Funded Attempt -->
-      <article class="deal-card funded-card highlight-settled" id="card-funded">
-        <div class="card-header">
-          <div class="card-badge attempt-badge success">ATTEMPT 2 · SETTLEMENT PATH</div>
-          <div class="verdict-tag tag-settled" id="badge-attempt-2">
-            <span class="status-indicator success"></span> SETTLE
-          </div>
-        </div>
-
-        <div class="deal-meta">
-          <div class="meta-row">
-            <span class="meta-label">Deal Task:</span>
-            <span class="meta-val">Realtime Web Search & Summarization</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Requested Amount:</span>
-            <span class="meta-val amount-val text-green">$50.00 USDC</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Payer (Agent A):</span>
-            <span class="meta-val mono-addr" id="addr-payer-2">0x742d...bD18</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">Payee (Agent B):</span>
-            <span class="meta-val mono-addr" id="addr-payee-2">0x2222...2222</span>
-          </div>
-        </div>
-
-        <div class="enclave-box success-tint">
-          <div class="enclave-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-            Confidential Solvency Attestation:
-          </div>
-          <p class="enclave-log">
-            TEE evaluated: <code>balance_usd &gt;= $50.00</code> → <strong>TRUE</strong>.<br/>
-            DealRegistry received <code>SETTLE</code> signal. Privy policy engine verified recipient allowlist and spend cap before signing.
-          </p>
-        </div>
-
-        <div class="card-footer">
-          <div class="tx-link-container" id="tx-container-funded">
-            <span class="tx-label">Base Sepolia Transaction:</span>
-            <a href="https://sepolia.basescan.org" target="_blank" rel="noopener noreferrer" class="tx-link" id="tx-link-funded">
-              <span class="mono-tx" id="tx-hash-funded">Awaiting deal execution...</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+        <!-- Interactive Runner Controls -->
+        <div class="runner-controls-bar">
+          <div class="controls-legend">Interactive Demo Execution:</div>
+          <div class="controls-actions">
+            <button id="btn-run-underfunded" class="btn-secondary-pill">
+              <span class="btn-dot dot-rejection"></span>
+              <span>Attempt 1: Underfunded ($500,000)</span>
+            </button>
+            <button id="btn-run-funded" class="btn-primary-ember">
+              <span class="btn-dot dot-settle"></span>
+              <span>Attempt 2: Funded Deal ($50)</span>
+            </button>
+            <button id="btn-refresh" class="btn-icon-pill" title="Refresh Feed">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
               </svg>
-            </a>
+            </button>
           </div>
         </div>
-      </article>
-    </section>
+      </section>
 
-    <!-- Real-time Deal History Stream -->
-    <section class="history-section">
-      <div class="section-heading">
-        <div class="heading-title">
-          <h2>Live Protocol Settlement Feed</h2>
-          <span class="feed-counter" id="deal-count">0 active deals</span>
+      <!-- Signature Caldera Halftone Motif Banner -->
+      <section class="halftone-hero-banner">
+        <div class="halftone-pattern-overlay"></div>
+        <div class="halftone-content">
+          <div class="halftone-badge">HARDWARE TEE ATTESTATION</div>
+          <h2 class="halftone-title">CRYPTOGRAPHIC PRIVACY GUARANTEE</h2>
+          <p class="halftone-text">
+            Balance lookup and live price-feed feeds execute strictly inside an enclave. 
+            Neither counterparty agents nor relays ever observe raw wallet balances. Only a verified binary boolean enters the onchain DealRegistry contract.
+          </p>
+          <div class="halftone-metrics">
+            <div class="metric-item">
+              <span class="metric-val">0 BYTES</span>
+              <span class="metric-lbl">Balance Disclosed</span>
+            </div>
+            <div class="metric-sep"></div>
+            <div class="metric-item">
+              <span class="metric-val">$0.01</span>
+              <span class="metric-lbl">x402 Micro-Fee</span>
+            </div>
+            <div class="metric-sep"></div>
+            <div class="metric-item">
+              <span class="metric-val">100% TEE</span>
+              <span class="metric-lbl">Policy Guarded</span>
+            </div>
+          </div>
         </div>
-        <div class="live-pill">
-          <span class="dot-sm green-pulse"></span> Auto-refreshing (1.5s)
+      </section>
+
+      <!-- 4-Step Orchestration Pipeline -->
+      <section class="pipeline-section">
+        <div class="section-label">CONFIDENTIAL EXECUTION STAGES</div>
+        <div class="pipeline-grid">
+          <div class="pipeline-step-card active" id="step-1">
+            <div class="step-counter">01</div>
+            <div class="step-meta">
+              <div class="step-name">Bazantic x402 Gate</div>
+              <div class="step-desc">Agent A initiates MCP call, paying $0.01 USDC micro-fee</div>
+            </div>
+          </div>
+
+          <div class="pipeline-step-card" id="step-2">
+            <div class="step-counter">02</div>
+            <div class="step-meta">
+              <div class="step-name">CRE Hardware Enclave</div>
+              <div class="step-desc">Intel SGX queries wallet and Chainlink Data Feed privately</div>
+            </div>
+          </div>
+
+          <div class="pipeline-step-card" id="step-3">
+            <div class="step-counter">03</div>
+            <div class="step-meta">
+              <div class="step-name">DealRegistry State</div>
+              <div class="step-desc">Reports binary result (SETTLE or INSUFFICIENT) on Base Sepolia</div>
+            </div>
+          </div>
+
+          <div class="pipeline-step-card" id="step-4">
+            <div class="step-counter">04</div>
+            <div class="step-meta">
+              <div class="step-name">Privy Policy Signer</div>
+              <div class="step-desc">Autonomous server wallet enforces spend-cap & payee allowlist</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Section: Attempt 1 (Rejection) vs Attempt 2 (Settlement) -->
+      <section class="comparison-grid">
+        <!-- Card 1: Attempt 1 (Limestone Surface) -->
+        <article class="card-limestone" id="card-underfunded">
+          <div class="card-topbar">
+            <div class="tag-sulfur">ATTEMPT 1 · REJECTION PATH</div>
+            <div class="status-chip chip-insufficient" id="badge-attempt-1">
+              <span class="chip-dot"></span> INSUFFICIENT
+            </div>
+          </div>
+
+          <div class="card-amount-block">
+            <div class="amount-label">REQUESTED DEAL VALUE</div>
+            <div class="amount-display-val">$500,000.00 <span class="unit-text">USDC</span></div>
+          </div>
+
+          <div class="card-details-list">
+            <div class="detail-line">
+              <span class="detail-key">Task Intent:</span>
+              <span class="detail-val">Massive GPU Cluster Indexing</span>
+            </div>
+            <div class="detail-line">
+              <span class="detail-key">Payer (Agent A):</span>
+              <span class="detail-val mono" id="addr-payer-1">0x0000...0001</span>
+            </div>
+            <div class="detail-line">
+              <span class="detail-key">Payee (Agent B):</span>
+              <span class="detail-val mono" id="addr-payee-1">0x2222...2222</span>
+            </div>
+          </div>
+
+          <div class="enclave-memo-box">
+            <div class="memo-title">
+              <span class="memo-icon">🛡️</span> ENCLAVE SOLVENCY VERDICT
+            </div>
+            <p class="memo-body">
+              Balance checked inside Intel SGX &lt; required threshold.<br />
+              <strong>Zero financial balance exposed to counterparty.</strong> Deal safely aborted onchain without draining gas or leaking private runway.
+            </p>
+          </div>
+
+          <div class="card-footer-action">
+            <div class="footer-note">
+              <span class="mini-status-dot red"></span>
+              <span>No funds released · Privy policy held keys safe</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Attempt 2 (Ember Feature Surface) -->
+        <article class="card-ember" id="card-funded">
+          <div class="card-topbar">
+            <div class="tag-white-pill">ATTEMPT 2 · SETTLEMENT PATH</div>
+            <div class="status-chip chip-settled" id="badge-attempt-2">
+              <span class="chip-dot green"></span> SETTLE
+            </div>
+          </div>
+
+          <div class="card-amount-block">
+            <div class="amount-label white-faint">REQUESTED DEAL VALUE</div>
+            <div class="amount-display-val white-text">$50.00 <span class="unit-text white-faint">USDC</span></div>
+          </div>
+
+          <div class="card-details-list light-contrast">
+            <div class="detail-line">
+              <span class="detail-key">Task Intent:</span>
+              <span class="detail-val">Realtime Web Search & Synthesis</span>
+            </div>
+            <div class="detail-line">
+              <span class="detail-key">Payer (Agent A):</span>
+              <span class="detail-val mono" id="addr-payer-2">0x742d...bD18</span>
+            </div>
+            <div class="detail-line">
+              <span class="detail-key">Payee (Agent B):</span>
+              <span class="detail-val mono" id="addr-payee-2">0x2222...2222</span>
+            </div>
+          </div>
+
+          <div class="enclave-memo-box ember-contrast">
+            <div class="memo-title white-text">
+              <span class="memo-icon">⚡</span> CONFIDENTIAL SOLVENCY CONFIRMED
+            </div>
+            <p class="memo-body white-body">
+              Enclave evaluated: <code>balance_usd &gt;= $50.00</code> &rarr; <strong>TRUE</strong>.<br />
+              <code>DealSettled</code> emitted on Base Sepolia. Privy policy engine verified payee allowlist &amp; spend cap before broadcasting transfer.
+            </p>
+          </div>
+
+          <div class="card-footer-action ember-footer">
+            <div class="tx-anchor-block" id="tx-container-funded">
+              <span class="tx-lead">Base Sepolia Transaction:</span>
+              <a href="https://sepolia.basescan.org" target="_blank" rel="noopener noreferrer" class="tx-explorer-link" id="tx-link-funded">
+                <span class="mono-tx" id="tx-hash-funded">Awaiting execution...</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Live Protocol Settlement Feed -->
+      <section class="feed-section-card">
+        <div class="feed-header-row">
+          <div class="feed-title-wrap">
+            <h3 class="feed-heading">LIVE PROTOCOL SETTLEMENT FEED</h3>
+            <span class="feed-badge-counter" id="deal-count">0 recorded deals</span>
+          </div>
+          <div class="feed-pulse-indicator">
+            <span class="status-pulse-dot"></span>
+            <span>Auto-refreshing every 1.5s</span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="caldera-table">
+            <thead>
+              <tr>
+                <th>TIMESTAMP</th>
+                <th>DEAL HASH</th>
+                <th>PAYER</th>
+                <th>PAYEE</th>
+                <th>AMOUNT</th>
+                <th>ENCLAVE ATTESTATION</th>
+                <th>ONCHAIN PROOF</th>
+              </tr>
+            </thead>
+            <tbody id="deals-table-body">
+              <tr class="empty-feed-row">
+                <td colspan="7">
+                  <div class="empty-feed-state">
+                    <span class="empty-icon">⏳</span>
+                    <span>No transactions recorded yet. Click <strong>"Attempt 1"</strong> or <strong>"Attempt 2"</strong> above, or run <code>./scripts/run-demo.sh</code>.</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sponsor Architecture Cards -->
+      <section class="sponsor-pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-tag">PRIMARY BOUNTY</div>
+          <h4 class="pillar-title">Chainlink CRE (Confidential Runtime)</h4>
+          <p class="pillar-desc">
+            Executes the <code>trustline-solvency-check</code> confidential workflow within hardware-isolated TEE enclaves. 
+            Balances are queried privately without leaking treasury size to counterparties.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-tag">SECURITY ENCLAVE</div>
+          <h4 class="pillar-title">Privy Server Wallets &amp; Policies</h4>
+          <p class="pillar-desc">
+            Non-custodial agent-owned server wallets guarded by cryptographic spend-cap policies and payee allowlists. 
+            Funds cannot be drained even if backend orchestration is compromised.
+          </p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-tag">AGENT GATEWAY</div>
+          <h4 class="pillar-title">Bazantic MCP &amp; x402 Protocol</h4>
+          <p class="pillar-desc">
+            Exposes <code>verify-and-pay</code> as a standardized Model Context Protocol tool for autonomous LLM agents, 
+            requiring an HTTP 402 micro-payment ($0.01 USDC) per verification.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Page Footer -->
+    <footer class="footer-wrap">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <img src="./assets/logo.png" alt="TrustLine Logo" class="footer-logo" />
+          <span class="footer-copy">TrustLine Protocol &middot; ETHOnline 2026 Hackathon &middot; Base Sepolia</span>
+        </div>
+        <div class="footer-right">
+          <a href="https://github.com/janshafin/TrustLine" target="_blank" rel="noopener noreferrer" class="footer-link-pill">
+            GitHub Repository
+          </a>
         </div>
       </div>
+    </footer>
 
-      <div class="table-container">
-        <table class="deals-table">
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>Deal ID</th>
-              <th>Payer</th>
-              <th>Payee</th>
-              <th>Amount (USD)</th>
-              <th>Enclave Status</th>
-              <th>Settlement Proof</th>
-            </tr>
-          </thead>
-          <tbody id="deals-table-body">
-            <tr class="empty-row">
-              <td colspan="7">
-                <div class="empty-state">
-                  <span class="empty-icon">⏳</span>
-                  <span>No transactions recorded yet. Click "Simulate Attempt" above or run <code>./scripts/run-demo.sh</code></span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Sponsor Tech Integration Breakdown -->
-    <section class="sponsor-grid">
-      <div class="sponsor-card">
-        <div class="sponsor-header">
-          <span class="sponsor-name">Chainlink CRE (Confidential Runtime)</span>
-          <span class="prize-pill">Primary Bounty</span>
-        </div>
-        <p class="sponsor-desc">
-          Executes the <code>trustline-solvency-check</code> workflow in hardware TEE enclaves. 
-          Payer wallet balance is queried and evaluated without revealing the balance to anyone.
-        </p>
-      </div>
-
-      <div class="sponsor-card">
-        <div class="sponsor-header">
-          <span class="sponsor-name">Privy Server Wallets & Policies</span>
-          <span class="prize-pill">Security Core</span>
-        </div>
-        <p class="sponsor-desc">
-          Autonomous server-managed agent wallets secured with spend caps and payee allowlists. 
-          Transactions cannot execute unless cryptographic CRE settlement conditions are fulfilled.
-        </p>
-      </div>
-
-      <div class="sponsor-card">
-        <div class="sponsor-header">
-          <span class="sponsor-name">Bazantic MCP & x402 Gateway</span>
-          <span class="prize-pill">Agent Layer</span>
-        </div>
-        <p class="sponsor-desc">
-          Exposes <code>verify-and-pay</code> as a standardized Model Context Protocol tool. 
-          Enforces per-call USDC payments ($0.01) via x402 HTTP 402 payment requirements.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="app-footer">
-    <div class="footer-content">
-      <span>TrustLine · Built for ETHOnline 2026 · Base Sepolia Testnet</span>
-      <a href="https://github.com/janshafin/TrustLine" target="_blank" rel="noopener noreferrer" class="footer-link">
-        GitHub Source Code
-      </a>
-    </div>
-  </footer>
+  </div>
 
   <script src="./app.js"></script>
 </body>
