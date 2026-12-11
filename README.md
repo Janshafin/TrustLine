@@ -1,3 +1,7 @@
+<a href="https://github.com/Janshafin"><img src="docs/klein-plate.webp" width="100%" alt="Lot 03, TrustLine. A gold balance is sealed under a plaster enclave; one small gold block, the answer yes, slides out to the other agent."></a>
+
+<sub>Lot 03 in <a href="https://github.com/Janshafin">Jan Shafin’s works</a> · CRE workflow simulated (no enclave yet) · one Sepolia payment verified · deal registry mocked</sub>
+
 # TrustLine
 
 **Agent-to-agent payments that don't require either side to reveal how much money they have.**
